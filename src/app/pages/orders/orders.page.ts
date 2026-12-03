@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { AlertController } from '@ionic/angular';
-import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { activeExtras, unitPrice } from '../../core/cart.service';
 import { OrderResult } from '../../core/models';
@@ -20,7 +19,6 @@ export class OrdersPage implements OnInit {
   activeExtras = activeExtras;
 
   constructor(
-    private api: ApiService,
     private auth: AuthService,
     private history: OrderHistoryService,
     private alertCtrl: AlertController,
@@ -31,34 +29,12 @@ export class OrdersPage implements OnInit {
   }
 
   ngOnInit() {
-    const local = this.history.list(this.email);
-    if (this.auth.isDemo || !this.auth.token) {
-      this.orders = local;
-      this.loading = false;
-      return;
-    }
-    this.api.getOrders(this.auth.token).subscribe({
-      next: (list) => {
-        const remote: OrderResult[] = (list ?? []).map((o: any) => ({
-          id: o._id ?? o.id,
-          total: o.total ?? 0,
-          date: o.createdAt ?? o.date,
-          items: o.products ?? [],
-          address: o.address ?? '',
-          simulated: false,
-        }));
-        // pedidos guardados en el servidor + los que se simularon sin conexión
-        this.orders = [...remote, ...local.filter((o) => o.simulated)].sort(
-          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-        );
-        this.fromApi = true;
-        this.loading = false;
-      },
-      error: () => {
-        this.orders = local;
-        this.loading = false;
-      },
-    });
+    // Solo se muestra el historial guardado en este dispositivo:
+    // así no aparecen pedidos hechos por otras personas desde otros dispositivos.
+    this.orders = [...this.history.list(this.email)].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+    this.loading = false;
   }
 
   toggle(id: string) {
