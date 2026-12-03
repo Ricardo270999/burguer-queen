@@ -40,7 +40,7 @@
                 {{ e.name | label }}
                 <p>+ {{ extraPrice(e) | number: '1.2-2' }} €</p>
               </ion-label>
-              <ion-checkbox slot="end" [checked]="isOn(e)" (click)="$event.stopPropagation(); toggle(e)"></ion-checkbox>
+              <ion-checkbox slot="end" [checked]="isOn(e)" style="pointer-events: none"></ion-checkbox>
             </ion-item>
           </ng-container>
         </ion-list>
