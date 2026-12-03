@@ -5,8 +5,8 @@
     <p class="sub">
       Tu orden <b>#{{ o.id }}</b> está en preparación 🍔<br />
       <span class="when">
-      <ion-icon name="time-outline"></ion-icon>
-      {{ o.date | date: "EEEE d 'de' MMMM y, h:mm:ss a" }}
+        <ion-icon name="time-outline"></ion-icon>
+        {{ o.date | date: "EEEE d 'de' MMMM y, h:mm:ss a" }}
       </span><br />
       <small *ngIf="o.simulated">(Envío simulado — sin conexión con el servidor)</small>
     </p>
@@ -27,6 +27,11 @@
         <ion-icon name="location-outline"></ion-icon> {{ o.address }}
       </div>
     </div>
+
+    <ion-button expand="block" shape="round" fill="outline" routerLink="/orders">
+      <ion-icon slot="start" name="receipt-outline"></ion-icon>
+      Ver mis pedidos
+    </ion-button>
 
     <ion-button expand="block" shape="round" (click)="newOrder()">
       <ion-icon slot="start" name="fast-food-outline"></ion-icon>

@@ -30,6 +30,11 @@ const routes: Routes = [
     loadChildren: () =>
       import('./pages/confirmation/confirmation.module').then((m) => m.ConfirmationPageModule),
   },
+  {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadChildren: () => import('./pages/orders/orders.module').then((m) => m.OrdersPageModule),
+  },
   { path: '**', redirectTo: 'login' },
 ];
 

@@ -1,0 +1,62 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis pedidos</ion-title>
+    <ion-buttons slot="end" *ngIf="orders.length">
+      <ion-button (click)="clearLocal()" aria-label="Borrar historial local">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="center" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
+
+  <div class="center" *ngIf="!loading && !orders.length">
+    <div style="font-size: 64px">🧾</div>
+    <h2>Aún no tienes pedidos</h2>
+    <p>Cuando confirmes uno, aparecerá aquí.</p>
+    <ion-button routerLink="/home" shape="round">Ver menú</ion-button>
+  </div>
+
+  <div class="list" *ngIf="!loading && orders.length">
+    <div class="source">
+      <ion-icon [name]="fromApi ? 'checkmark-circle' : 'cloud-offline-outline'"></ion-icon>
+      {{ fromApi ? 'Pedidos guardados en el servidor' : 'Historial guardado en este dispositivo' }}
+    </div>
+
+    <div class="order fade-up" *ngFor="let o of orders" (click)="toggle(o.id)">
+      <div class="head">
+        <div>
+          <b>#{{ o.id | slice: 0 : 10 }}</b>
+          <ion-badge color="medium" *ngIf="o.simulated" class="tag">simulado</ion-badge>
+          <div class="when">
+            <ion-icon name="time-outline"></ion-icon>
+            {{ o.date | date: "d 'de' MMMM y, h:mm:ss a" }}
+          </div>
+        </div>
+        <div class="right">
+          <span class="price">{{ o.total | number: '1.2-2' }} €</span>
+          <small>{{ count(o) }} {{ count(o) === 1 ? 'producto' : 'productos' }}</small>
+        </div>
+      </div>
+
+      <div class="items" *ngIf="open.has(o.id)">
+        <div class="line" *ngFor="let it of o.items">
+          <span>
+            {{ it.quantity }} × {{ it.product.name | label }}
+            <small *ngIf="activeExtras(it.product).length">
+              <br />+ <ng-container *ngFor="let e of activeExtras(it.product); let last = last">{{ e | label }}{{ last ? '' : ', ' }}</ng-container>
+            </small>
+          </span>
+          <b>{{ unitPrice(it.product) * it.quantity | number: '1.2-2' }} €</b>
+        </div>
+        <div class="addr"><ion-icon name="location-outline"></ion-icon> {{ o.address }}</div>
+      </div>
+      <div class="hint">{{ open.has(o.id) ? 'Toca para ocultar' : 'Toca para ver el detalle' }}</div>
+    </div>
+  </div>
+</ion-content>

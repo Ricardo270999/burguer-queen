@@ -20,6 +20,7 @@ import {
   add,
   remove,
   timeOutline,
+  receiptOutline,
 } from 'ionicons/icons';
 
 @Component({
@@ -48,6 +49,7 @@ export class AppComponent {
       add,
       remove,
       timeOutline,
+      receiptOutline,
     });
   }
 }

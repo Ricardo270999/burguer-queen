@@ -6,6 +6,7 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { activeExtras, CartService, unitPrice } from '../../core/cart.service';
 import { CartItem, OrderResult } from '../../core/models';
+import { OrderHistoryService } from '../../core/order-history.service';
 
 @Component({
   selector: 'app-cart',
@@ -24,6 +25,7 @@ export class CartPage {
     private router: Router,
     private loadingCtrl: LoadingController,
     private alertCtrl: AlertController,
+    private history: OrderHistoryService,
   ) {}
 
   inc(i: number, item: CartItem) {
@@ -62,7 +64,7 @@ export class CartPage {
 
     const items = JSON.parse(JSON.stringify(this.cart.snapshot)) as CartItem[];
     let simulated = true;
-        let date = new Date().toISOString();
+    let date = new Date().toISOString();
     let id = 'BQ-' + Math.floor(100000 + Math.random() * 900000);
 
     // Intenta enviar a la API real; si no está disponible, simula el envío.
@@ -73,7 +75,7 @@ export class CartPage {
         );
         simulated = false;
         id = res?._id ?? res?.id ?? id;
-         date = res?.createdAt ?? date;
+        date = res?.createdAt ?? date;
       } catch {
         simulated = true;
       }
@@ -89,6 +91,7 @@ export class CartPage {
       simulated,
     };
     sessionStorage.setItem('bq_last_order', JSON.stringify(order));
+    this.history.add(user.email, order);
     this.cart.clear();
     await loading.dismiss();
     this.router.navigateByUrl('/confirmation', { replaceUrl: true });

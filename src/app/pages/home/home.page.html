@@ -2,6 +2,9 @@
   <ion-toolbar>
     <ion-title>🍔 Burguer Queen</ion-title>
     <ion-buttons slot="end">
+      <ion-button routerLink="/orders" aria-label="Mis pedidos">
+        <ion-icon slot="icon-only" name="receipt-outline"></ion-icon>
+      </ion-button>
       <ion-button routerLink="/cart" aria-label="Carrito">
         <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
         <ion-badge color="secondary" class="badge" *ngIf="(cart.count$ | async) as n">{{ n }}</ion-badge>

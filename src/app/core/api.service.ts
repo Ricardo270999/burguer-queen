@@ -77,6 +77,10 @@ export class ApiService {
   }
 
   // ---------- Pedidos ----------
+  getOrders(token: string | null): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/orders`, this.authHeaders(token)).pipe(timeout(4000));
+  }
+
   createOrder(order: OrderPayload, token: string | null): Observable<any> {
     return this.http
       .post<any>(`${this.base}/orders`, order, this.authHeaders(token))
