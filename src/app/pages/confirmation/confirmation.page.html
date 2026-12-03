@@ -4,6 +4,10 @@
     <h1>¡Pedido confirmado!</h1>
     <p class="sub">
       Tu orden <b>#{{ o.id }}</b> está en preparación 🍔<br />
+      <span class="when">
+      <ion-icon name="time-outline"></ion-icon>
+      {{ o.date | date: "EEEE d 'de' MMMM y, h:mm:ss a" }}
+      </span><br />
       <small *ngIf="o.simulated">(Envío simulado — sin conexión con el servidor)</small>
     </p>
 

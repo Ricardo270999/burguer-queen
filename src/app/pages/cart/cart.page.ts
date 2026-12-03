@@ -62,6 +62,7 @@ export class CartPage {
 
     const items = JSON.parse(JSON.stringify(this.cart.snapshot)) as CartItem[];
     let simulated = true;
+        let date = new Date().toISOString();
     let id = 'BQ-' + Math.floor(100000 + Math.random() * 900000);
 
     // Intenta enviar a la API real; si no está disponible, simula el envío.
@@ -72,6 +73,7 @@ export class CartPage {
         );
         simulated = false;
         id = res?._id ?? res?.id ?? id;
+         date = res?.createdAt ?? date;
       } catch {
         simulated = true;
       }
@@ -81,7 +83,7 @@ export class CartPage {
     const order: OrderResult = {
       id,
       total,
-      date: new Date().toISOString(),
+      date,
       items,
       address: this.address,
       simulated,
