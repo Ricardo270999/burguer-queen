@@ -1,0 +1,30 @@
+:root {
+  --ion-color-primary: #d62828;
+  --ion-color-primary-rgb: 214, 40, 40;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #bc2323;
+  --ion-color-primary-tint: #da3d3d;
+
+  --ion-color-secondary: #f7b801;
+  --ion-color-secondary-rgb: 247, 184, 1;
+  --ion-color-secondary-contrast: #1d1d1d;
+  --ion-color-secondary-contrast-rgb: 29, 29, 29;
+  --ion-color-secondary-shade: #22a06b;
+  --ion-color-secondary-tint: #f8bf1a;
+
+  --ion-color-success: #2dd36f;
+  --ion-color-success-rgb: 45, 211, 111;
+  --ion-color-success-contrast: #000;
+  --ion-color-success-contrast-rgb: 0, 0, 0;
+  --ion-color-success-shade: #28ba62;
+  --ion-color-success-tint: #42d77d;
+
+  --bq-bg: #fff8ee;
+  --bq-card: #ffffff;
+  --bq-ink: #2b2118;
+  --bq-muted: #7c6f64;
+  --ion-background-color: var(--bq-bg);
+  --ion-text-color: var(--bq-ink);
+  --ion-font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}

@@ -1,0 +1,43 @@
+<ion-content [fullscreen]="true" class="login">
+  <div class="hero fade-up">
+    <img src="assets/img/logo_app.jpg" alt="Burguer Queen" class="logo-img" />
+    <h1>Burguer Queen</h1>
+    <p>Las mejores hamburguesas del reino</p>
+  </div>
+
+  <form class="card fade-up" (ngSubmit)="submit()">
+    <h2>{{ mode === 'login' ? 'Bienvenido' : 'Crea tu cuenta' }}</h2>
+
+    <ion-item lines="none" class="field">
+      <ion-icon name="mail-outline" slot="start"></ion-icon>
+      <ion-input type="email" name="email" label="Correo" labelPlacement="floating"
+        [(ngModel)]="email" autocomplete="email"></ion-input>
+    </ion-item>
+
+    <ion-item lines="none" class="field">
+      <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+      <ion-input type="password" name="password" label="Contraseña" labelPlacement="floating"
+        [(ngModel)]="password" autocomplete="current-password"></ion-input>
+    </ion-item>
+
+    <ion-item lines="none" class="field" *ngIf="mode === 'register'">
+      <ion-icon name="location-outline" slot="start"></ion-icon>
+      <ion-input type="text" name="address" label="Dirección de entrega" labelPlacement="floating"
+        [(ngModel)]="address"></ion-input>
+    </ion-item>
+
+    <ion-button type="submit" expand="block" shape="round" [disabled]="!valid">
+      <ion-icon name="log-in-outline" slot="start"></ion-icon>
+      {{ mode === 'login' ? 'Iniciar sesión' : 'Registrarme' }}
+    </ion-button>
+
+    <ion-button fill="clear" expand="block" size="small" type="button" (click)="toggleMode()">
+      {{ mode === 'login' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión' }}
+    </ion-button>
+
+    <ion-button fill="outline" color="secondary" expand="block" shape="round" type="button" (click)="demo()">
+      <ion-icon name="fast-food-outline" slot="start"></ion-icon>
+      Entrar como invitado (demo)
+    </ion-button>
+  </form>
+</ion-content>

@@ -1,0 +1,68 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>🍔 Burguer Queen</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/cart" aria-label="Carrito">
+        <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
+        <ion-badge color="secondary" class="badge" *ngIf="(cart.count$ | async) as n">{{ n }}</ion-badge>
+      </ion-button>
+      <ion-button (click)="logout()" aria-label="Salir">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar [(ngModel)]="search" placeholder="Buscar hamburguesas, bebidas…" [debounce]="150"></ion-searchbar>
+  </ion-toolbar>
+  <ion-toolbar class="segments">
+    <ion-segment [value]="selectedCategory" (ionChange)="selectCategory($any($event).detail.value)" [scrollable]="true">
+      <ion-segment-button *ngFor="let c of categories" [value]="c._id">
+        <ion-label>{{ c.name | label }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="offline" *ngIf="api.offline">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    Modo demo: mostrando datos de respaldo (API no disponible)
+  </div>
+
+  <div class="price-filter">
+    <ion-label>Precio máximo: <b class="price">{{ maxPrice | number: '1.2-2' }} €</b></ion-label>
+    <ion-range [min]="1" [max]="maxAvailable" [step]="0.5" [(ngModel)]="maxPrice" color="primary"></ion-range>
+  </div>
+
+  <div class="loading" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
+
+  <div class="empty" *ngIf="!loading && !filtered.length">
+    <div style="font-size: 48px">🤷</div>
+    No hay productos con esos filtros
+  </div>
+
+  <div class="grid">
+    <div class="product fade-up" *ngFor="let p of filtered" (click)="open(p)">
+      <img [appSafeImg]="p.img" [fallbackName]="p.name" [alt]="p.name | label" />
+      <div class="info">
+        <h3>{{ p.name | label }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="row">
+          <span class="price">{{ p.price | number: '1.2-2' }} €</span>
+          <ion-button size="small" shape="round" (click)="quickAdd($event, p)">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer *ngIf="(cart.count$ | async) as n">
+  <ion-toolbar class="cart-bar">
+    <ion-button expand="block" shape="round" color="secondary" routerLink="/cart">
+      <ion-icon slot="start" name="bag-check-outline"></ion-icon>
+      Ver carrito ({{ n }}) · {{ cart.total$ | async | number: '1.2-2' }} €
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

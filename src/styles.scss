@@ -1,0 +1,43 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+
+@import './theme/variables.scss';
+
+html,
+body {
+  background: var(--bq-bg);
+}
+
+ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: #fff;
+}
+
+.price {
+  font-weight: 800;
+  color: var(--ion-color-primary);
+}
+
+/* Animaciones */
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bump {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+.fade-up { animation: fadeUp 0.35s ease both; }
+.bump { animation: bump 0.3s ease; }

@@ -1,0 +1,32 @@
+<ion-content [fullscreen]="true" class="ok">
+  <div class="wrap" *ngIf="order as o">
+    <ion-icon name="checkmark-circle" class="check"></ion-icon>
+    <h1>¡Pedido confirmado!</h1>
+    <p class="sub">
+      Tu orden <b>#{{ o.id }}</b> está en preparación 🍔<br />
+      <small *ngIf="o.simulated">(Envío simulado — sin conexión con el servidor)</small>
+    </p>
+
+    <div class="receipt fade-up">
+      <div class="line" *ngFor="let it of o.items">
+        <span>
+          {{ it.quantity }} × {{ it.product.name | label }}
+          <small *ngIf="activeExtras(it.product).length">
+            <br />+ <ng-container *ngFor="let e of activeExtras(it.product); let last = last">{{ e | label }}{{ last ? '' : ', ' }}</ng-container>
+          </small>
+        </span>
+        <b>{{ unitPrice(it.product) * it.quantity | number: '1.2-2' }} €</b>
+      </div>
+      <hr />
+      <div class="line total"><span>Total</span><b class="price">{{ o.total | number: '1.2-2' }} €</b></div>
+      <div class="meta">
+        <ion-icon name="location-outline"></ion-icon> {{ o.address }}
+      </div>
+    </div>
+
+    <ion-button expand="block" shape="round" (click)="newOrder()">
+      <ion-icon slot="start" name="fast-food-outline"></ion-icon>
+      Hacer otro pedido
+    </ion-button>
+  </div>
+</ion-content>

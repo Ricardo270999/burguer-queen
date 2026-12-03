@@ -1,0 +1,59 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi carrito</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ng-container *ngIf="(cart.items | async) as items">
+    <div class="empty" *ngIf="!items.length">
+      <div style="font-size: 64px">🛒</div>
+      <h2>Tu carrito está vacío</h2>
+      <p>Agrega unas hamburguesas para empezar.</p>
+      <ion-button routerLink="/home" shape="round">Ver menú</ion-button>
+    </div>
+
+    <div class="list" *ngIf="items.length">
+      <div class="item fade-up" *ngFor="let it of items; let i = index">
+        <img [appSafeImg]="it.product.img" [fallbackName]="it.product.name" alt="" />
+        <div class="mid">
+          <h3>{{ it.product.name | label }}</h3>
+          <small *ngIf="activeExtras(it.product).length">
+            + <ng-container *ngFor="let e of activeExtras(it.product); let last = last">{{ e | label }}{{ last ? '' : ', ' }}</ng-container>
+          </small>
+          <div class="price">{{ unitPrice(it.product) * it.quantity | number: '1.2-2' }} €</div>
+        </div>
+        <div class="qty">
+          <ion-button fill="outline" shape="round" size="small" (click)="dec(i, it)">
+            <ion-icon slot="icon-only" name="remove"></ion-icon>
+          </ion-button>
+          <b>{{ it.quantity }}</b>
+          <ion-button fill="outline" shape="round" size="small" (click)="inc(i, it)">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" color="danger" size="small" (click)="remove(i)" aria-label="Eliminar">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <ion-item lines="none" class="addr">
+        <ion-icon name="location-outline" slot="start"></ion-icon>
+        <ion-input label="Dirección de entrega" labelPlacement="floating" [(ngModel)]="address"></ion-input>
+      </ion-item>
+    </div>
+  </ng-container>
+</ion-content>
+
+<ion-footer *ngIf="(cart.total$ | async) as total">
+  <ion-toolbar class="bar">
+    <div class="sum"><span>Total</span><span class="price big">{{ total | number: '1.2-2' }} €</span></div>
+    <ion-button expand="block" shape="round" (click)="checkout(total)">
+      <ion-icon slot="start" name="bag-check-outline"></ion-icon>
+      Confirmar pedido
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

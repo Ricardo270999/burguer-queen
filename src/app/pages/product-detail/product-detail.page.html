@@ -1,0 +1,72 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/cart">
+        <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
+        <ion-badge color="secondary" class="badge" *ngIf="(cart.count$ | async) as n">{{ n }}</ion-badge>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="center" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
+
+  <div class="center" *ngIf="!loading && !product">
+    <div style="font-size: 48px">😕</div>
+    Producto no encontrado
+    <ion-button routerLink="/home" fill="clear">Volver al menú</ion-button>
+  </div>
+
+  <ng-container *ngIf="product as p">
+    <img class="hero" [appSafeImg]="p.img" [fallbackName]="p.name" [alt]="p.name | label" />
+
+    <div class="body fade-up">
+      <h1>{{ p.name | label }}</h1>
+      <p class="desc">{{ p.description }}</p>
+      <div class="base">Precio base: <span class="price">{{ p.price | number: '1.2-2' }} €</span></div>
+
+      <ng-container *ngIf="p.extras?.length">
+        <h3>Personaliza tu pedido</h3>
+        <ion-list lines="none" class="extras">
+          <ng-container *ngFor="let g of p.extras">
+            <ion-item *ngFor="let e of g.products" (click)="toggle(e)" button detail="false">
+              <img slot="start" class="thumb" [appSafeImg]="e.img" [fallbackName]="e.name" alt="" />
+              <ion-label>
+                {{ e.name | label }}
+                <p>+ {{ extraPrice(e) | number: '1.2-2' }} €</p>
+              </ion-label>
+              <ion-checkbox slot="end" [checked]="isOn(e)" (click)="$event.stopPropagation(); toggle(e)"></ion-checkbox>
+            </ion-item>
+          </ng-container>
+        </ion-list>
+      </ng-container>
+
+      <div class="qty">
+        <span>Cantidad</span>
+        <div class="stepper">
+          <ion-button fill="outline" shape="round" size="small" (click)="dec()" [disabled]="quantity <= 1">
+            <ion-icon slot="icon-only" name="remove"></ion-icon>
+          </ion-button>
+          <b>{{ quantity }}</b>
+          <ion-button fill="outline" shape="round" size="small" (click)="inc()">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</ion-content>
+
+<ion-footer *ngIf="product">
+  <ion-toolbar class="bar">
+    <ion-button expand="block" shape="round" (click)="add()">
+      <ion-icon slot="start" name="cart-outline"></ion-icon>
+      Agregar al carrito · {{ total | number: '1.2-2' }} €
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

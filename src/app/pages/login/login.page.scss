@@ -1,0 +1,53 @@
+.login {
+  --background: linear-gradient(160deg, #d62828 0%, #f77f00 60%, #fcbf49 100%);
+}
+
+.hero {
+  text-align: center;
+  color: #fff;
+  padding: 56px 16px 24px;
+
+    .logo-img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    animation: pop 0.6s ease both;
+  }
+
+  .logo {
+    font-size: 64px;
+    animation: pop 0.6s ease both;
+  }
+  h1 {
+    margin: 8px 0 4px;
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  p {
+    margin: 0;
+    opacity: 0.9;
+  }
+}
+
+.card {
+  background: #fff;
+  border-radius: 24px;
+  margin: 8px 18px 32px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+
+  h2 {
+    margin: 0 0 12px;
+    color: var(--bq-ink);
+  }
+  .field {
+    --background: #f6efe6;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  ion-button {
+    margin-top: 8px;
+  }
+}
