@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, LoadingController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
@@ -13,12 +13,10 @@ import { OrderHistoryService } from '../../core/order-history.service';
   templateUrl: './cart.page.html',
   styleUrls: ['./cart.page.scss'],
 })
-export class CartPage implements OnDestroy {
+export class CartPage {
   address = this.auth.user?.address || '';
   unitPrice = unitPrice;
   activeExtras = activeExtras;
-  now = new Date(); // reloj en vivo
-  private timer = setInterval(() => (this.now = new Date()), 1000);
 
   constructor(
     public cart: CartService,
@@ -29,10 +27,6 @@ export class CartPage implements OnDestroy {
     private alertCtrl: AlertController,
     private history: OrderHistoryService,
   ) {}
-
-  ngOnDestroy() {
-    clearInterval(this.timer);
-  }
 
   inc(i: number, item: CartItem) {
     this.cart.setQuantity(i, item.quantity + 1);
