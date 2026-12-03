@@ -24,6 +24,7 @@
           <small *ngIf="activeExtras(it.product).length">
             + <ng-container *ngFor="let e of activeExtras(it.product); let last = last">{{ e | label }}{{ last ? '' : ', ' }}</ng-container>
           </small>
+          <small class="noextras" *ngIf="!activeExtras(it.product).length">Sin extras</small>
           <div class="price">{{ unitPrice(it.product) * it.quantity | number: '1.2-2' }} €</div>
         </div>
         <div class="qty">
@@ -44,6 +45,20 @@
         <ion-icon name="location-outline" slot="start"></ion-icon>
         <ion-input label="Dirección de entrega" labelPlacement="floating" [(ngModel)]="address"></ion-input>
       </ion-item>
+
+      <div class="info">
+        <div class="row">
+          <ion-icon name="location-outline"></ion-icon>
+          <span><b>Entrega en:</b>
+            <ng-container *ngIf="address; else sinDir">{{ address }}</ng-container>
+            <ng-template #sinDir>Escribe tu direcci&oacute;n arriba</ng-template>
+          </span>
+        </div>
+        <div class="row">
+          <ion-icon name="time-outline"></ion-icon>
+          <span><b>Fecha y hora:</b> <span class="clock">{{ now | date: "EEEE d 'de' MMMM y, h:mm:ss a" }}</span></span>
+        </div>
+      </div>
     </div>
   </ng-container>
 </ion-content>

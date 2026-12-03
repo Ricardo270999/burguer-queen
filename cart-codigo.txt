@@ -1,0 +1,160 @@
+﻿===== src\app\pages\cart\cart.page.html =====
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi carrito</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ng-container *ngIf="(cart.items | async) as items">
+    <div class="empty" *ngIf="!items.length">
+      <div style="font-size: 64px">🛒</div>
+      <h2>Tu carrito está vacío</h2>
+      <p>Agrega unas hamburguesas para empezar.</p>
+      <ion-button routerLink="/home" shape="round">Ver menú</ion-button>
+    </div>
+
+    <div class="list" *ngIf="items.length">
+      <div class="item fade-up" *ngFor="let it of items; let i = index">
+        <img [appSafeImg]="it.product.img" [fallbackName]="it.product.name" alt="" />
+        <div class="mid">
+          <h3>{{ it.product.name | label }}</h3>
+          <small *ngIf="activeExtras(it.product).length">
+            + <ng-container *ngFor="let e of activeExtras(it.product); let last = last">{{ e | label }}{{ last ? '' : ', ' }}</ng-container>
+          </small>
+          <div class="price">{{ unitPrice(it.product) * it.quantity | number: '1.2-2' }} €</div>
+        </div>
+        <div class="qty">
+          <ion-button fill="outline" shape="round" size="small" (click)="dec(i, it)">
+            <ion-icon slot="icon-only" name="remove"></ion-icon>
+          </ion-button>
+          <b>{{ it.quantity }}</b>
+          <ion-button fill="outline" shape="round" size="small" (click)="inc(i, it)">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" color="danger" size="small" (click)="remove(i)" aria-label="Eliminar">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <ion-item lines="none" class="addr">
+        <ion-icon name="location-outline" slot="start"></ion-icon>
+        <ion-input label="Dirección de entrega" labelPlacement="floating" [(ngModel)]="address"></ion-input>
+      </ion-item>
+    </div>
+  </ng-container>
+</ion-content>
+
+<ion-footer *ngIf="(cart.total$ | async) as total">
+  <ion-toolbar class="bar">
+    <div class="sum"><span>Total</span><span class="price big">{{ total | number: '1.2-2' }} €</span></div>
+    <ion-button expand="block" shape="round" (click)="checkout(total)">
+      <ion-icon slot="start" name="bag-check-outline"></ion-icon>
+      Confirmar pedido
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>
+===== src\app\pages\cart\cart.page.ts =====
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { AlertController, LoadingController } from '@ionic/angular';
+import { firstValueFrom } from 'rxjs';
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { activeExtras, CartService, unitPrice } from '../../core/cart.service';
+import { CartItem, OrderResult } from '../../core/models';
+import { OrderHistoryService } from '../../core/order-history.service';
+
+@Component({
+  selector: 'app-cart',
+  templateUrl: './cart.page.html',
+  styleUrls: ['./cart.page.scss'],
+})
+export class CartPage {
+  address = this.auth.user?.address || '';
+  unitPrice = unitPrice;
+  activeExtras = activeExtras;
+
+  constructor(
+    public cart: CartService,
+    private auth: AuthService,
+    private api: ApiService,
+    private router: Router,
+    private loadingCtrl: LoadingController,
+    private alertCtrl: AlertController,
+    private history: OrderHistoryService,
+  ) {}
+
+  inc(i: number, item: CartItem) {
+    this.cart.setQuantity(i, item.quantity + 1);
+  }
+  dec(i: number, item: CartItem) {
+    this.cart.setQuantity(i, item.quantity - 1);
+  }
+
+  async remove(i: number) {
+    const alert = await this.alertCtrl.create({
+      header: 'Quitar producto',
+      message: '¿Eliminar este producto del carrito?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Eliminar', role: 'destructive', handler: () => this.cart.remove(i) },
+      ],
+    });
+    await alert.present();
+  }
+
+  async checkout(total: number) {
+    const user = this.auth.user;
+    if (!user || !this.cart.snapshot.length) return;
+    if (this.address.trim().length < 4) {
+      const a = await this.alertCtrl.create({
+        header: 'Falta la dirección',
+        message: 'Escribe una dirección de entrega para continuar.',
+        buttons: ['OK'],
+      });
+      return a.present();
+    }
+
+    const loading = await this.loadingCtrl.create({ message: 'Enviando pedido…' });
+    await loading.present();
+
+    const items = JSON.parse(JSON.stringify(this.cart.snapshot)) as CartItem[];
+    let simulated = true;
+    let date = new Date().toISOString();
+    let id = 'BQ-' + Math.floor(100000 + Math.random() * 900000);
+
+    // Intenta enviar a la API real; si no está disponible, simula el envío.
+    if (!this.auth.isDemo) {
+      try {
+        const res = await firstValueFrom(
+          this.api.createOrder({ products: items, user, address: this.address }, this.auth.token),
+        );
+        simulated = false;
+        id = res?._id ?? res?.id ?? id;
+        date = res?.createdAt ?? date;
+      } catch {
+        simulated = true;
+      }
+    }
+    if (simulated) await new Promise((r) => setTimeout(r, 1200));
+
+    const order: OrderResult = {
+      id,
+      total,
+      date,
+      items,
+      address: this.address,
+      simulated,
+    };
+    sessionStorage.setItem('bq_last_order', JSON.stringify(order));
+    this.history.add(user.email, order);
+    this.cart.clear();
+    await loading.dismiss();
+    this.router.navigateByUrl('/confirmation', { replaceUrl: true });
+  }
+}
