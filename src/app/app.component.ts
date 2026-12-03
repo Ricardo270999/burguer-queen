@@ -19,6 +19,7 @@ import {
   searchOutline,
   add,
   remove,
+  timeOutline,
 } from 'ionicons/icons';
 
 @Component({
@@ -46,6 +47,7 @@ export class AppComponent {
       searchOutline,
       add,
       remove,
+      timeOutline,
     });
   }
 }
